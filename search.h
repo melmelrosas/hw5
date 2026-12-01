@@ -31,6 +31,7 @@ private:
   const int SWEEP_CHUNK = 300; 
 
   int n = 0;
+  int active = -1;
    std::vector<int> pos;
 
    std::vector<int> limit;

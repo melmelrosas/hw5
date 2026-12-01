@@ -90,14 +90,14 @@ void Search::refresh(int robot){
   if(!alive[robot]){
     return;
   }
-    frontier.erase(key[robot]);
+    if(robot != active ) frontier.erase(key[robot]);
     if(pos[robot] >= limit[robot]){
       alive[robot ]= false;
       return;
     }
     sig[robot] = signalAt(robot);
     key[robot] = Key{-sig[robot], pos[robot], robot};
-    frontier.insert(key[robot]);
+    if(robot != active ) frontier.insert(key[robot]);
 
 
 }
@@ -112,27 +112,45 @@ SearchResult Search::findShipwreck()
     int chunkStart = 0;
     if(cur >= 0 && cur < n){
       chunkStart = pos[cur];
+      if(alive[cur]){
+        frontier.erase(key[cur]);
+        active = cur;
+      }
     }
-    while(!frontier.empty()){
-      const Key best = *frontier.begin();
-      int bestSig = -std::get<0>(best);
-      int bestRobot = std::get<2>(best);
-      
+    while(true){
+      bool curOk = (cur >=0 && cur < n && alive[cur]);
+      if(!curOk && frontier.empty()){
+        break;
+      }
     
       
       bool stay = false;
-     if(cur >= 0  && cur < n  && alive[cur])
+     if(curOk)
     {
-      if (bestRobot == cur || sig[cur] > bestSig){
+      if (frontier.empty()){
         stay  = true; 
       }
+      else{
+        const Key best = *frontier.begin();
+        int bestSig = -std::get<0>(best);
+        int bestPos = std::get<1>(best);
+        if(sig[cur] > bestSig){
+          stay = true;
+        }
+     
       else if(sig[cur] == bestSig){
-        stay = sig[cur] > 0   || pos[cur] - chunkStart < SWEEP_CHUNK;
+        stay = sig[cur] > 0   || pos[cur] - chunkStart < SWEEP_CHUNK || pos[cur] <= bestPos;
 
       }
     }
+  }
     if(!stay){
-      cur = bestRobot;
+      if(curOk){
+        frontier.insert(key[cur]);
+      }const Key best = *frontier.begin();
+      cur = std::get<2>(best);
+      frontier.erase(best);
+      active = cur;
       mothership.switchToRobot(cur);
       chunkStart = pos[cur];
 
