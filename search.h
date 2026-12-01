@@ -6,6 +6,9 @@
  */
 
 #pragma once
+#include <set>
+#include <tuple>
+#include <vector>
 
 #include "mothership.h"
 #include "seafloor_survey.h"
@@ -24,6 +27,28 @@ private:
 
   SeafloorSurvey seafloorSurvey; // OPTIONAL
 
+  using Key = std::tuple<int, int, int>; 
+  const int SWEEP_CHUNK = 300; 
+
+  int n = 0;
+   std::vector<int> pos;
+
+   std::vector<int> limit;
+
+   std::vector<std::vector<int>> debris; 
+
+   std::vector<int> sig;
+
+   std::vector<Key> key;
+
+
+   std::vector<bool> alive;
+   std::set<Key> frontier;
+
+   void setup();
+  int countNear(int robot, int segment) const;
+  int signalAt(int robot) const;
+  void refresh (int robot);
   // int robotsExplored = 0; // EXAMPLE
   // RobotSelector robotSelector; // EXAMPLE
 
